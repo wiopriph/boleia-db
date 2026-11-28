@@ -40,7 +40,7 @@ scripts/edge-smoke.sh               # сквозной сценарий прот
 | `SMS_NOTIFICATIONS` | `on` включает SMS-уведомления через тот же провайдер; без него `notify` пишет SMS в лог. Коды входа от флага не зависят |
 | `SMS_SENDER_ID` | имя отправителя (старое имя `CASTBRICK_SENDER` тоже читается), по умолчанию `Boleia`; должно быть одобрено в кабинете castbrick |
 | `CASTBRICK_URL` | адрес API, по умолчанию `https://api.castbrick.co/v1/sms/send`; меняется только для тестов |
-| `FCM_SERVICE_ACCOUNT_JSON` | push через FCM HTTP v1; пусто = лог |
+| `FCM_SERVICE_ACCOUNT_JSON` | push через FCM HTTP v1; пусто = лог (в нём токен с префиксом `dead-` изображает удалённое приложение) |
 | `SEND_SMS_HOOK_SECRET` | секрет Auth Send SMS Hook (`v1,whsec_...`, несколько через `\|` на время ротации); обязателен, когда задан `CASTBRICK_API_KEY` |
 | `MOCK_WEBHOOK_DELAY_MS` | задержка вебхука мока, по умолчанию 5000 |
 

@@ -747,4 +747,5 @@ Admin: возвраты без refund_ref: автоочередь (refund_attemp
 - `payment_initiated(payment_id uuid, provider_ref text, raw jsonb DEFAULT '{}'::jsonb)` -> `jsonb`: payments-init создал транзакцию: created -> pending.
 - `payment_refund_result(payment_id uuid, ok boolean, refund_ref text DEFAULT NULL::text, raw jsonb DEFAULT '{}'::jsonb)` -> `jsonb`: payments-refund сходил в шлюз: refund_ref или попытка.
 - `notification_delivered(id uuid, ok boolean, error text DEFAULT NULL::text)` -> `void`: notify отправил push/SMS: sent или повтор/failed.
+- `push_tokens_dead(id uuid, tokens text[])` -> `text`: notify нашёл мёртвые push-токены: устройства удаляются; ответ `kept` (живые есть), `sms` (строка переведена на SMS) или `failed` (слать некуда).
 - `run_scheduler(as_of timestamp with time zone DEFAULT now())` -> `jsonb`: Cron каждые 5 минут; as_of для тестов.

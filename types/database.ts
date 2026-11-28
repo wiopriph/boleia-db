@@ -573,14 +573,14 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "channel": Database["public"]['Enums']["notif_channel"],"created_at": string,"error": string | null,"id": string,"payload": NonNullable<Json>,"read_at": string | null,"scheduled_for": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["notif_status"],"type": string,"user_id": string
+                    "channel": Database["public"]['Enums']["notif_channel"],"created_at": string,"error": string | null,"id": string,"payload": NonNullable<Json>,"read_at": string | null,"scheduled_for": string | null,"sent_at": string | null,"sms_fallback": boolean,"status": Database["public"]['Enums']["notif_status"],"type": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": Database["public"]['Enums']["notif_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notif_status"],"type": string,"user_id": string
+                    "channel": Database["public"]['Enums']["notif_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"sms_fallback"?: boolean,"status"?: Database["public"]['Enums']["notif_status"],"type": string,"user_id": string
                   }
                   Update: {
-                    "channel"?: Database["public"]['Enums']["notif_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notif_status"],"type"?: string,"user_id"?: string
+                    "channel"?: Database["public"]['Enums']["notif_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"sms_fallback"?: boolean,"status"?: Database["public"]['Enums']["notif_status"],"type"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1727,6 +1727,9 @@ isOneToOne: false
                            },
 "publish_trip":
 { Args: { "payload": Json }; Returns: Json
+                           },
+"push_tokens_dead":
+{ Args: { "id": string,"tokens": (string)[] }; Returns: string
                            },
 "raise_boleia":
 { Args: { "code": string }; Returns: undefined

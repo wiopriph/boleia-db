@@ -13,8 +13,15 @@ const logSms: SmsProvider = {
     return Promise.resolve();
   },
 };
+// Токен, который провайдер назвал мёртвым навсегда: приложение удалено, токен отозван или чужой.
+export class DeadTokenError extends Error {}
+
+// dev: токен с префиксом "dead-" изображает удалённое приложение
 const logPush: PushProvider = {
   send: (token, title, body, data) => {
+    if (token.startsWith("dead-")) {
+      return Promise.reject(new DeadTokenError("log: dead token"));
+    }
     console.log(`[push:log] token=${token.slice(0, 12)}… title=${JSON.stringify(title)} body=${JSON.stringify(body)} data=${JSON.stringify(data)}`);
     return Promise.resolve();
   },
@@ -89,6 +96,25 @@ async function fcmAccessToken(sa: ServiceAccount): Promise<string> {
   return tok.access_token;
 }
 
+interface FcmErrorBody {
+  error?: { details?: { errorCode?: string; fieldViolations?: { field?: string }[] }[] };
+}
+
+// UNREGISTERED: приложение удалено или токен отозван; SENDER_ID_MISMATCH: токен другого проекта Firebase;
+// нарушение в поле message.token: строка не токен. Ошибка в остальном payload мёртвым токеном не считается.
+function isDeadToken(responseText: string): boolean {
+  let parsed: FcmErrorBody;
+  try {
+    parsed = JSON.parse(responseText) as FcmErrorBody;
+  } catch {
+    return false;
+  }
+  return (parsed.error?.details ?? []).some((detail) =>
+    detail.errorCode === "UNREGISTERED" || detail.errorCode === "SENDER_ID_MISMATCH" ||
+    (detail.fieldViolations ?? []).some((violation) => violation.field === "message.token")
+  );
+}
+
 function fcm(sa: ServiceAccount): PushProvider {
   return {
     async send(token, title, body, data) {
@@ -96,9 +122,22 @@ function fcm(sa: ServiceAccount): PushProvider {
       const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${access}` },
-        body: JSON.stringify({ message: { token, notification: { title, body }, data } }),
+        body: JSON.stringify({
+          message: {
+            token,
+            notification: { title, body },
+            data,
+            // без sound iOS показывает push молча
+            android: { notification: { sound: "default" } },
+            apns: { payload: { aps: { sound: "default" } } },
+          },
+        }),
       });
-      if (!res.ok) throw new Error(`fcm ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      if (!res.ok) {
+        const responseText = await res.text();
+        const message = `fcm ${res.status}: ${responseText.slice(0, 200)}`;
+        throw isDeadToken(responseText) ? new DeadTokenError(message) : new Error(message);
+      }
     },
   };
 }

@@ -83,6 +83,7 @@ RPC_DOC = {
     "payment_initiated": "payments-init создал транзакцию: created -> pending.",
     "payment_refund_result": "payments-refund сходил в шлюз: refund_ref или попытка.",
     "notification_delivered": "notify отправил push/SMS: sent или повтор/failed.",
+    "push_tokens_dead": "notify нашёл мёртвые push-токены: устройства удаляются; ответ `kept` (живые есть), `sms` (строка переведена на SMS) или `failed` (слать некуда).",
     "run_scheduler": "Cron каждые 5 минут; as_of для тестов.",
 }
 
@@ -163,7 +164,7 @@ def rpcs() -> tuple[str, str]:
         _, args, ret, anon, auth, _svc = by_name[name]
         roles = ", ".join(r for r, f in (("anon", anon), ("authenticated", auth)) if f == "t") or "service_role"
         client.append(f"### `{name}({args})`\n\nВозвращает `{ret}`. Кто: {roles}.\n\n{RPC_DOC.get(name, '')}\n")
-    for name in ("confirm_payment", "payment_initiated", "payment_refund_result", "notification_delivered", "run_scheduler"):
+    for name in ("confirm_payment", "payment_initiated", "payment_refund_result", "notification_delivered", "push_tokens_dead", "run_scheduler"):
         if name in by_name:
             _, args, ret, *_ = by_name[name]
             service.append(f"- `{name}({args})` -> `{ret}`: {RPC_DOC.get(name, '')}")

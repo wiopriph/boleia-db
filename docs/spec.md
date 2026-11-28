@@ -377,6 +377,7 @@ Nuxt 4 (web, SSR/SEO, admin)   Flutter (iOS/Android)   Telegram-бот моде�
 | scheduled\_for | timestamptz | null = сразу |
 | sent\_at, read\_at | timestamptz | — |
 | error | text | ответ провайдера |
+| sms\_fallback | boolean | у push-строки: событию разрешён SMS. Нужен, когда все токены получателя оказались мёртвыми (миграция 0026) |
 
 ### devices
 
@@ -601,7 +602,7 @@ awaiting_confirm ──(ни PIN, ни start_trip 24 ч после выезда)
 - `payments-refund` — вызывается `pg_cron` каждые 5 минут (`edge_call`); читает view `pending_refunds`, идёт в шлюз, результат пишет RPC `payment_refund_result`: `refund_ref` + `refunded_at` или `refund_attempts` +1; после трёх неудач админам `refund_manual`.
 - `payments-status` — опрос статуса в шлюзе: клиентом по кнопке «Проверить оплату» (`{payment_id}`) и `pg_cron` раз в минуту (`?sweep=1`) по `pending` с истёкшим `expires_at` — окно 5 минут до того, как `run_scheduler` протухнет платёж сам; терминальный статус → `confirm_payment`.
 - `send-sms` — Supabase Auth Send SMS Hook (standard-webhooks): получает телефон и код OTP, отправляет через castbrick. SMS-уведомления идут через `notify`, не через этот хук.
-- `notify` — доставка push (FCM HTTP v1) и SMS (castbrick) из `notifications`: триггер `notifications_dispatch` после insert зовёт её через `pg_net` для строк без `scheduled_for`, а `pg_cron` раз в минуту (`?sweep=1`) добирает отложенные (тихие часы) и повторы; результат пишет RPC `notification_delivered`: `sent`, либо `failed` после трёх попыток с интервалом 5 минут. Без ключей провайдеров работает адаптер `log` (dev). `inapp` помечается `sent` в момент записи.
+- `notify` — доставка push (FCM HTTP v1) и SMS (castbrick) из `notifications`: триггер `notifications_dispatch` после insert зовёт её через `pg_net` для строк без `scheduled_for`, а `pg_cron` раз в минуту (`?sweep=1`) добирает отложенные (тихие часы) и повторы; результат пишет RPC `notification_delivered`: `sent`, либо `failed` после трёх попыток с интервалом 5 минут. Без ключей провайдеров работает адаптер `log` (dev). `inapp` помечается `sent` в момент записи. Ответ FCM "токен не зарегистрирован" (приложение удалено, токен отозван или от другого проекта) - не повод для повтора: `notify` передаёт такие токены в RPC `push_tokens_dead`, устройство удаляется. Если живых устройств не осталось, строка с `sms_fallback` переводится на канал SMS и уходит сразу, остальные закрываются `failed` (миграция 0026).
 - `telegram-moderation` — webhook Telegram-бота: верификации, жалобы, споры, выплаты, ручные возвраты, алерты сверки (перенос из Ambo).
 - Auth hooks — не Edge, а Postgres-функции (`pg-functions://`), без сети и секретов: `custom_access_token_hook` кладёт `app_metadata.role = admin` в JWT для `profiles.is_admin` (и снимает устаревший), `before_user_created_hook` отклоняет регистрацию номеров из `banned_phones` (403).
 - `payments-mock` — dev-реализация контракта шлюза без своего состояния: статус читает из `payments`, вебхук шлёт через 5 с, сценарии `metadata.simulate` (`paid`, `failed`, `mismatch`, `silent`). Сквозной прогон — `scripts/edge-smoke.sh`.
@@ -704,6 +705,8 @@ awaiting_confirm ──(ни PIN, ни start_trip 24 ч после выезда)
 ## 9. Уведомления
 
 Каждое событие пишет строку в `notifications` с одним каналом по приоритету: push, если у пользователя есть живой токен; иначе SMS через castbrick — но SMS только для событий с деньгами или временем (оплата, отмена, напоминание за 2 ч), остальное ждёт, пока пользователь откроет приложение. In-app копия пишется всегда. Сообщения чата — отдельный тип: push с текстом превью, если получатель не в этом чате последние 60 с.
+
+Живой ли токен, выясняется при доставке (миграция 0026): мёртвый удаляется при первой же неудачной отправке, а само уведомление уходит по SMS, если событию SMS разрешён. Два случая сервер не видит, их закрывает приложение: при выходе из аккаунта и при отозванном разрешении на уведомления оно само удаляет свою строку `devices`.
 
 Payload каждого уведомления с `trip_id` или `booking_id` дополняется в `notify()` маршрутом (`origin_name`, `destination_name`), `departure_at` и ролью получателя (`role`: `driver` / `passenger`), миграция 0024. Какой экран открывает уведомление - таблица в `docs/api.md`, общая для web и Flutter.
 
