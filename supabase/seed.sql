@@ -47,7 +47,7 @@ insert into public.places (name, province, slug, kind, lat, lng, aliases) values
   ('Uíge',              'Uíge',          'uige',               'city',     -7.6087, 15.0613, '{}'),
   -- Zaire
   ('Soyo',              'Zaire',         'soyo',               'city',     -6.1349, 12.3689, '{}'),
-  ('M''banza Kongo',    'Zaire',         'mbanza-kongo',       'city',     -6.2667, 14.2500, '{}'),
+  ('M''banza Kongo',    'Zaire',         'mbanza-kongo',       'city',     -6.2667, 14.2500, '{"Mbanza Congo"}'),
   -- Cabinda
   ('Cabinda',           'Cabinda',       'cabinda',            'city',     -5.5500, 12.2000, '{}'),
   -- Lunda Norte / Lunda Sul / Moxico / Cuando Cubango
@@ -56,24 +56,97 @@ insert into public.places (name, province, slug, kind, lat, lng, aliases) values
   ('Luena',             'Moxico',        'luena',              'city',    -11.7833, 19.9167, '{}'),
   ('Menongue',          'Cuando Cubango','menongue',           'city',    -14.6585, 17.6910, '{}');
 
+-- Точки посадки (0027), координаты из OpenStreetMap. province - ключ привязки к городу у клиентов,
+-- поэтому новый аэропорт Луанды записан в провинцию Luanda, хотя стоит в Icolo e Bengo.
+insert into public.places (name, province, slug, kind, lat, lng, aliases) values
+  -- Luanda
+  ('Aeroporto Internacional Dr. António Agostinho Neto', 'Luanda', 'aeroporto-agostinho-neto', 'landmark', -9.05187, 13.49728, '{"AIAAN","NBJ","Novo Aeroporto","Aeroporto do Bom Jesus"}'),
+  ('Terminal de Desembarque da Macon (Rocha Pinto)', 'Luanda', 'terminal-macon-rocha-pinto', 'landmark', -8.86968, 13.21183, '{"Macon Rocha Pinto","Desembarque Macon"}'),
+  ('Estação do Bungo', 'Luanda', 'estacao-bungo', 'landmark', -8.80527, 13.24435, '{"Bungo","CFL","Estação Central de Luanda"}'),
+  ('Estação de Viana', 'Luanda', 'estacao-viana', 'landmark', -8.90535, 13.37506, '{"CFL Viana"}'),
+  ('Terminal Marítimo de Passageiros de Luanda', 'Luanda', 'terminal-maritimo-luanda', 'landmark', -8.80102, 13.24264, '{"Catamarã","Secil Marítima"}'),
+  ('Largo da Independência', 'Luanda', 'largo-da-independencia', 'landmark', -8.82714, 13.24394, '{"Largo 1º de Maio","Primeiro de Maio"}'),
+  ('Largo da Mutamba', 'Luanda', 'mutamba', 'landmark', -8.81482, 13.23158, '{"Mutamba"}'),
+  ('Mercado do 30', 'Luanda', 'mercado-do-30', 'landmark', -8.95735, 13.48001, '{"Km 30","Mercado do Km 30","Mercado do Trinta"}'),
+  ('Mercado do Kikolo', 'Luanda', 'mercado-do-kikolo', 'landmark', -8.79456, 13.33341, '{"Kikolo"}'),
+  ('Mercado dos Kwanzas', 'Luanda', 'mercado-dos-kwanzas', 'landmark', -8.79718, 13.29772, '{"Kwanzas","Praça dos Kwanzas"}'),
+  ('Rotunda do Camama', 'Luanda', 'rotunda-do-camama', 'landmark', -8.90194, 13.26119, '{"Camama"}'),
+  ('Benfica (Antigo Controlo)', 'Luanda', 'benfica-luanda', 'landmark', -8.94433, 13.16399, '{"Benfica","Controlo do Benfica"}'),
+  -- Benguela
+  ('Estação Central do CFB (Benguela)', 'Benguela', 'estacao-cfb-benguela', 'landmark', -12.57734, 13.41186, '{"CFB Benguela","Estação de Benguela"}'),
+  ('Macon Benguela (Benfica)', 'Benguela', 'macon-benguela', 'landmark', -12.58632, 13.41032, '{"Macon","Bairro Benfica"}'),
+  ('Praia Morena', 'Benguela', 'praia-morena', 'landmark', -12.57817, 13.39529, '{"Marginal de Benguela"}'),
+  ('Estação do Lobito (CFB)', 'Benguela', 'estacao-cfb-lobito', 'landmark', -12.34845, 13.54205, '{"CFB Lobito","Lobito Central"}'),
+  ('Macon Lobito (Bela Vista)', 'Benguela', 'macon-lobito', 'landmark', -12.37906, 13.57498, '{"Macon","Bela Vista","TGL"}'),
+  ('Restinga do Lobito', 'Benguela', 'restinga-lobito', 'landmark', -12.31731, 13.58127, '{"Restinga"}'),
+  -- Huambo
+  ('Aeroporto Albano Machado', 'Huambo', 'aeroporto-huambo', 'landmark', -12.80266, 15.74983, '{"NOV","Aeroporto do Huambo"}'),
+  ('Estação CFB Huambo', 'Huambo', 'estacao-cfb-huambo', 'landmark', -12.76409, 15.74579, '{"CFB Huambo","Estação do Huambo"}'),
+  ('Terminal da Macon (Huambo)', 'Huambo', 'macon-huambo', 'landmark', -12.76468, 15.72241, '{"Macon","São Pedro"}'),
+  ('Mercado da Alemanha', 'Huambo', 'mercado-da-alemanha', 'landmark', -12.75929, 15.69504, '{"Alemanha"}'),
+  -- Huíla
+  ('Aeroporto Internacional da Mukanka', 'Huíla', 'aeroporto-lubango', 'landmark', -14.92872, 13.57079, '{"SDD","Mukanka","Aeroporto do Lubango"}'),
+  ('Estação Central do Lubango (CFM)', 'Huíla', 'estacao-cfm-lubango', 'landmark', -14.92975, 13.50875, '{"CFM Lubango"}'),
+  ('Macon Lubango (Nambambi)', 'Huíla', 'macon-nambambi', 'landmark', -14.88218, 13.53070, '{"Macon","Nambambi","Nambambe"}'),
+  ('Tchioco (terminais)', 'Huíla', 'tchioco', 'landmark', -14.92510, 13.52833, '{"Chioco","Macon Tchioco","Huambo Expresso"}'),
+  ('Terminal Rodoviário do Mutundo', 'Huíla', 'terminal-mutundo', 'landmark', -14.87424, 13.58393, '{"Mutundo","Praça do Mutundo"}'),
+  -- Cuanza Sul
+  ('Macon Sumbe', 'Cuanza Sul', 'macon-sumbe', 'landmark', -11.21295, 13.84648, '{"Macon"}'),
+  -- Zaire
+  ('Aeroporto do Soyo', 'Zaire', 'aeroporto-soyo', 'landmark', -6.14119, 12.37151, '{"SZA"}'),
+  ('Terminal Fluvial de Passageiros do Soyo', 'Zaire', 'terminal-fluvial-soyo', 'landmark', -6.12797, 12.36841, '{"Porto do Soyo","Catamarã"}');
+
 -- ---------------------------------------------------------------------------
--- route_durations — стартовые маршруты (ТЗ раздел 15), минуты и подсказка цены
+-- route_durations — маршруты со страницами с первого дня (ТЗ раздел 15): минуты по дорожному
+-- расчёту (0027), подсказка цены только у стартовых
 -- ---------------------------------------------------------------------------
 with r(o, d, minutes, hint) as (values
-  ('luanda', 'benguela', 420, 7000),
-  ('benguela', 'luanda', 420, 7000),
-  ('luanda', 'lobito',   400, 7000),
-  ('lobito', 'luanda',   400, 7000),
+  ('luanda', 'benguela', 480, 7000),
+  ('benguela', 'luanda', 480, 7000),
+  ('luanda', 'lobito',   460, 7000),
+  ('lobito', 'luanda',   460, 7000),
   ('luanda', 'huambo',   540, 8000),
   ('huambo', 'luanda',   540, 8000),
   ('luanda', 'sumbe',    300, 5000),
   ('sumbe',  'luanda',   300, 5000),
-  ('luanda', 'lubango',  660, 10000),
-  ('lubango','luanda',   660, 10000),
-  ('benguela','huambo',  240, 4000),
-  ('huambo', 'benguela', 240, 4000),
+  ('luanda', 'lubango',  810, 10000),
+  ('lubango','luanda',   810, 10000),
+  ('benguela','huambo',  310, 4000),
+  ('huambo', 'benguela', 310, 4000),
   ('benguela','lubango', 330, 5000),
-  ('lubango','benguela', 330, 5000)
+  ('lubango','benguela', 330, 5000),
+  ('luanda', 'malanje', 310, null),
+  ('malanje', 'luanda', 310, null),
+  ('luanda', 'uige', 280, null),
+  ('uige', 'luanda', 280, null),
+  ('lobito', 'huambo', 290, null),
+  ('huambo', 'lobito', 290, null),
+  ('lubango', 'mocamedes', 150, null),
+  ('mocamedes', 'lubango', 150, null),
+  ('huambo', 'cuito', 150, null),
+  ('cuito', 'huambo', 150, null),
+  ('luanda', 'soyo', 370, null),
+  ('soyo', 'luanda', 370, null),
+  ('huambo', 'lubango', 400, null),
+  ('lubango', 'huambo', 400, null),
+  ('luanda', 'ndalatando', 180, null),
+  ('ndalatando', 'luanda', 180, null),
+  ('luanda', 'porto-amboim', 250, null),
+  ('porto-amboim', 'luanda', 250, null),
+  ('luanda', 'caxito', 70, null),
+  ('caxito', 'luanda', 70, null),
+  ('benguela', 'lobito', 40, null),
+  ('lobito', 'benguela', 40, null),
+  ('lubango', 'ondjiva', 330, null),
+  ('ondjiva', 'lubango', 330, null),
+  ('luanda', 'cuito', 640, null),
+  ('cuito', 'luanda', 640, null),
+  ('luanda', 'mbanza-kongo', 480, null),
+  ('mbanza-kongo', 'luanda', 480, null),
+  ('sumbe', 'benguela', 190, null),
+  ('benguela', 'sumbe', 190, null),
+  ('sumbe', 'lobito', 170, null),
+  ('lobito', 'sumbe', 170, null)
 )
 insert into public.route_durations (origin_place_id, destination_place_id, minutes, price_hint_kz)
 select po.id, pd.id, r.minutes, r.hint
