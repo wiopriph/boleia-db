@@ -59,7 +59,7 @@ Multicaixa Express). Бэкенд уже готов и живёт в сосед�
 | `/conta/carteira` | баланс, в ожидании, история, "Levantar", выплаты |
 | `/conta/mensagens`, `/conta/mensagens/<id>` | чаты и экран чата с системными вставками и плашкой про скрытые номера |
 | `/avaliar/<booking_id>` | оценка: звёзды, теги, комментарий |
-| `/boleias/<origem>-<destino>`, `/boleias/<origem>` | SEO-страницы маршрутов и города из `route_stats` + sitemap |
+| `/boleias/<origem>/<destino>`, `/boleias/<origem>` | SEO-страницы маршрутов и города из `route_stats` + sitemap |
 | `/regras`, `/seguranca`, `/pagamentos-e-reembolsos`, `/faq`, `/contactos` | статика из `@nuxt/content` |
 | `/admin/*` | раздел 11 ТЗ, вторая половина итерации, только для `app_metadata.role = admin` |
 
