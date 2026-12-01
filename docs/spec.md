@@ -517,6 +517,7 @@ awaiting_confirm ──(ни PIN, ни start_trip 24 ч после выезда)
 | Функция | Кто вызывает | Что делает |
 | --- | --- | --- |
 | `search_trips(origin, destination, date, seats, cursor)` | все, включая анонимов | поиск по `trips_public`, ±1 день; сортировка: сначала по времени, при равном — verified выше; пишет `events.search` |
+| `list_places() → setof places` | все, включая анонимов | активные места в порядке показа: Луанда первой, дальше по алфавиту имени, без деления по `kind`; `security invoker`, читает через RLS. Порядок задаёт сервер, клиенты его не меняют |
 | `upsert_profile(payload)` | владелец | имя, bio, год рождения, payout\_method, chat\_level (принимается, в UI MVP не выводится), `terms_accepted` / `adult_confirmed` (один раз); телефон не меняется здесь |
 | `upsert_vehicle(payload)` | владелец | макс. 3 активные машины; `seats_total` 1–8 (`SEATS_INVALID`), `year` 1980–2030 (`YEAR_INVALID`); смена номера сбрасывает `verified` |
 | `submit_verification(vehicle_id, doc_urls)` | владелец | `doc_urls` — четыре пути в бакете `verifications/<uid>/` (`VERIFICATION_INCOMPLETE`); одна `pending` (`VERIFICATION_PENDING`); после `rejected` не раньше чем через 24 ч (`RATE_LIMITED`); `driver_status → pending`, если был `none`/`rejected` (verified водитель с новой машиной остаётся verified); админам `verification_submitted` |
@@ -630,7 +631,7 @@ awaiting_confirm ──(ни PIN, ни start_trip 24 ч после выезда)
 | Моя верификация | `driver_verifications` where `user_id = uid` (без URL документов после решения) | владелец |
 | Контакт второй стороны | только через RPC `reveal_contact` | участники, с `departure_at − 2 ч` |
 | Уведомления in-app | `notifications` where `user_id = uid` and `channel = 'inapp'` | владелец |
-| Справочник мест | `places` where `is_active` | все, кэшировать на клиенте на сутки |
+| Справочник мест | RPC `list_places()`: активные места уже в порядке показа (Луанда первой, дальше по алфавиту); клиент не сортирует сам | все, кэшировать на клиенте на сутки |
 
 **Запись** — только RPC из раздела 6. Прямой `insert/update` в `trips`, `bookings`, `reviews` закрыт RLS.
 
@@ -821,7 +822,7 @@ Payload каждого уведомления с `trip_id` или `booking_id` �
 
 | Экран | P | Что на нём | RPC / данные |
 | --- | --- | --- | --- |
-| Поиск (главная) | P0 | откуда, куда (автокомплит по `places`), дата, мест; популярные маршруты из `route_stats`; блок «Pagamento protegido» | `search_trips`, `places` |
+| Поиск (главная) | P0 | откуда, куда (автокомплит по списку мест, оба поля изначально пустые), дата, мест; популярные маршруты из `route_stats`; блок «Pagamento protegido» | `search_trips`, `list_places` |
 | Результаты | P0 | карточки: время, маршрут, цена + комиссия, водитель (фото, имя, рейтинг, ✓, поездок), мест осталось; фильтр по времени дня и цене | `search_trips` |
 | Поездка | P0 | детали, точки посадки/высадки, машина, опции (только багаж и «máx. 2 atrás»; курение, животные, chat\_level не показываются — раздел 15), время ожидания опоздавших, профиль водителя, две кнопки — «Reservar N lugares» (сумма с комиссией; после оплаты при instant — сразу в чат поездки с подтверждённым местом, при approval — экран ожидания ответа) и «Perguntar ao condutor» (чат до брони) | `trips_public`, `request_booking` |
 | Оплата | P0 | сумма, «подтвердите в Multicaixa Express» (web — QR), таймер 15 мин, «Проверить оплату», результат | `payments-init`, `payments-status`, realtime по брони |

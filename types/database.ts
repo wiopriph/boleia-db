@@ -1680,6 +1680,26 @@ isOneToOne: false
 "ledger_release":
 { Args: { "b": Omit<Database["public"]['Tables']["bookings"]['Row'], Database["public"]['Tables']["bookings"]['ComputedFields']>,"p_amount_kz": number }; Returns: undefined
                            },
+"list_places":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "aliases": (string)[],
+"created_at": string,
+"id": string,
+"is_active": boolean,
+"kind": Database["public"]['Enums']["place_kind"],
+"lat": number | null,
+"lng": number | null,
+"name": string,
+"province": string,
+"slug": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "places"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "log_event":
 { Args: { "name": string,"plat"?: Database["public"]['Enums']["platform"],"props"?: Json }; Returns: undefined
                            },

@@ -35,6 +35,7 @@ def q(sql: str) -> list[list[str]]:
 # Описания RPC: одна строка на функцию, остальное читается из сигнатуры и ТЗ раздела 6
 RPC_DOC = {
     "search_trips": "Поиск по trips_public, +-1 день от travel_date, keyset по (departure_at, id). Доступен анонимам.",
+    "list_places": "Активные места в порядке показа: Луанда первой, дальше по алфавиту имени, без деления по kind. Клиент не сортирует сам и не читает для списка таблицу places: порядок её строк не гарантирован. Колонки и фильтры как у таблицы: `rpc('list_places').select('id, slug, name, province, kind, aliases')`. Доступен анонимам.",
     "price_hint": "Подсказка цены по route_durations для экрана публикации.",
     "upsert_profile": "Имя, bio, год рождения, chat_level, payout_method, locale. Телефон не меняется.",
     "upsert_vehicle": "Создать или изменить машину (payload с id = изменить). Смена номера сбрасывает verified.",
@@ -88,7 +89,7 @@ RPC_DOC = {
 }
 
 CLIENT_RPC_ORDER = [
-    "search_trips", "price_hint", "upsert_profile", "upsert_vehicle", "register_device", "mark_notifications_read",
+    "search_trips", "list_places", "price_hint", "upsert_profile", "upsert_vehicle", "register_device", "mark_notifications_read",
     "publish_trip", "create_return_trip", "update_trip", "confirm_trip_intent", "cancel_trip", "start_trip", "finish_trip",
     "request_booking", "retry_payment", "respond_booking", "cancel_quote", "cancel_booking",
     "enter_pin", "confirm_trip", "open_dispute", "resolve_dispute",

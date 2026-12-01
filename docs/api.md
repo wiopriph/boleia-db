@@ -476,6 +476,12 @@ RLS: пользователь видит свои строки (пассажир
 
 Поиск по trips_public, +-1 день от travel_date, keyset по (departure_at, id). Доступен анонимам.
 
+### `list_places()`
+
+Возвращает `SETOF places`. Кто: anon, authenticated.
+
+Активные места в порядке показа: Луанда первой, дальше по алфавиту имени, без деления по kind. Клиент не сортирует сам и не читает для списка таблицу places: порядок её строк не гарантирован. Колонки и фильтры как у таблицы: `rpc('list_places').select('id, slug, name, province, kind, aliases')`. Доступен анонимам.
+
 ### `price_hint(origin_place_id uuid, destination_place_id uuid)`
 
 Возвращает `jsonb`. Кто: anon, authenticated.
